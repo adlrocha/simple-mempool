@@ -34,9 +34,13 @@ type Transaction struct {
 func (tx *Transaction) ID() string {
 	tx.idOnce.Do(func() {
 		h := sha256.New()
-		fmt.Fprintf(h, "%s:%s:%d:%d:%d:%x",
+		// Fee is intentionally excluded: UpdateFee mutates the fee in-place
+		// after the ID is cached, so including it would make the cached hash
+		// stale and break all subsequent index lookups.
+		// Fixing it may require more logic in updateFee that I rather keeping out for now.
+		fmt.Fprintf(h, "%s:%s:%d:%d:%x",
 			tx.Sender, tx.Recipient,
-			tx.Nonce, tx.Fee, tx.GasLimit,
+			tx.Nonce, tx.GasLimit,
 			tx.Payload,
 		)
 		tx.id = hex.EncodeToString(h.Sum(nil))

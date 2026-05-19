@@ -59,8 +59,8 @@ func (m *Miner) notify() {
 }
 
 // AddTx is a convenience wrapper that adds a transaction to the pool and then
-// nptofoes the miner to re-evaluate the trigger. Use this instead of pool.Add
-// directly when the Miner is running to notify about new transactions
+// notifies the miner to re-evaluate the trigger. Use this instead of pool.Add
+// directly when the Miner is running.
 func (m *Miner) AddTx(tx *Transaction) error {
 	if err := m.pool.Add(tx); err != nil {
 		return err

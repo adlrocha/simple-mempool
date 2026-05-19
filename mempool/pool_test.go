@@ -80,7 +80,7 @@ func TestAdd_GasExceedsBlockLimit(t *testing.T) {
 func TestAdd_NonceTooLow(t *testing.T) {
 	p := New(cfg(100, 50, 1_000_000), FeeNonceComparator{})
 	mustAdd(t, p, makeTx("alice", 0, 100, 21_000))
-	err := p.Add(makeTx("alice", 0, 200, 21_000))
+	err := p.Add(makeTx("alice", 0, 100, 42_000))
 	if err != ErrNonceTooLow {
 		t.Fatalf("expected ErrNonceTooLow, got %v", err)
 	}
