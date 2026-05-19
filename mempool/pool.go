@@ -192,10 +192,14 @@ func (p *Pool) Pending() []*Transaction {
 	for i, item := range p.heap.items {
 		out[i] = item.tx
 	}
-	// The heap array may not be not fully sorted; drain a copy to get sorted order.
+	// The heap array is not fully sorted even if the heap is; drain a copy to get sorted order.
+	// We must re-push into a fresh heap rather than copying the heapItem slice
+	// directly: heapItem pointers are shared with p.index, and popTop sets
+	// item.index = -1 on each popped item, which would corrupt the live pool's
+	// index. Re-pushing allocates new heapItems owned solely by this temporary
+	// heap, so draining it is safe.
 	h := &txHeap{cmp: p.heap.cmp}
 	for _, tx := range out {
-		// we repushevery item, this may be redundant.
 		h.push(tx)
 	}
 	sorted := make([]*Transaction, 0, len(out))
@@ -226,9 +230,9 @@ func (p *Pool) SelectForBlock() []*Transaction {
 		top := p.heap.peek()
 		if p.cfg.BlockGasLimit > 0 && gasUsed+top.GasLimit > p.cfg.BlockGasLimit {
 			// Skip this tx rather than stopping immediately — a smaller tx
-			// further down in the heap might still fit. In practice go-ethereum
-			// uses a similar "fill gaps" approach. For simplicity we stop here
-			// and document it as a known improvement.
+			// further down in the heap might still fit. In practice clients lik clientsgo-ethereum
+			// uses a similar "fill gaps" approach. For simplicity we stop here for simplicity, but this
+			// is something that we could improve.
 			break
 		}
 
